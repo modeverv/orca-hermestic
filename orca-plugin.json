@@ -3,7 +3,7 @@
   "execution": "trusted-worker",
   "id": "hermestic",
   "name": "orca-hermestic",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Hermesのような合議をOrcaで。議長のチャットと1枚のパネルだけを見ていればよく、議題ごとにHTMLの成果物が残る。",
   "license": "MIT",
   "engines": {

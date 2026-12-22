@@ -18,6 +18,7 @@ test('論点が出る前でも中止でき、見張りは声をかけない。�
   assert.equal(decide(facts(loadDir(room.dir)), 'done', later).do, 'wake')
   cli(['stop', room.id])
   assert.equal(events(room).at(-1).reason, '止めました'); assert.equal(decide(facts(loadDir(room.dir)), 'done', later), null)
+  cli(['members', room.id, 'codex x2']); assert.equal(decide(facts(loadDir(room.dir)), 'done', later), null)
   assert.throws(() => cli(['say', room.id, '--as', 'chair'], '論点'), /中止/)
   cli(['say', room.id, '--as', 'human', '--note'], 'メモ'); assert.ok(loadDir(room.dir).stoppedAt)
   assert.match(cli(['stop', room.id]), /動いていません/)

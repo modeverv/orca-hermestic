@@ -38,7 +38,7 @@ const summary = (room) => {
     running, closing: running && all.findLast((event) => event.kind === 'phase' || event.ask)?.kind === 'phase',
     speaking: [...speaking].map(([id, at]) => ({ id, at })), finishedAt: room.finishedAt || null,
     started: all.some((event) => event.ask), concluded: Boolean(room.concluded),
-    stopped: !running && all.findLast((event) => event.kind !== 'nudge')?.reason === '止めました'
+    stopped: !running && (Boolean(room.stoppedAt) || all.findLast((event) => event.kind !== 'nudge')?.reason === '止めました')
   }
 }
 const bare = (id) => String(id || '').replace(/^orca_session_id:/, '')
