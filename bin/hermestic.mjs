@@ -67,6 +67,11 @@ const run = {
     if (!['human', 'chair'].includes(as)) throw new Error('--as は human か chair です')
     const text = stdin()
     if (!text) throw new Error('発言が空です。標準入力で渡してください')
+    const restart = as === 'human' || flag('minutes')
+    if (room.stoppedAt && !on('note')) {
+      if (!restart) throw new Error('この議題は利用者が中止しました。続けたいと言われたら、その言葉を --as human で渡してください')
+      updateRoom(room, { stoppedAt: null })
+    }
     const since = events(room).length
     append(room, { kind: 'message', from: as, text, ...(on('note') ? {} : { ask: true, minutes: minutes(flag('minutes')) }) })
     if (on('note')) return console.log('記録だけしました。')
@@ -91,19 +96,27 @@ const run = {
       ? `【Hermestic】議論が終わり、${done.missing.length ? `最終見解が出ました。ただし ${done.missing.join('、')} からは出ていません` : '全員の最終見解が出ました'}（${done.reason}）。${read} で読み、成果物のHTMLを書いて閉じてください。`
       : `【Hermestic】${done.reason}${done.missing.length ? `（返事なし: ${done.missing.join('、')}）` : ''}。${read} で読み、利用者に短く伝えてください。成果物に関わるなら直してください。`
     try { await orca(['agent', 'send', chairSession, text, '--json']) }
-    catch (error) { append(room, { kind: 'error', from: 'chair', text: '議長へ知らせが届きませんでした: ' + error.message.slice(0, 200) }) }
+    catch (error) {
+      updateRoom(room, { unsent: text }) // 見張りが、あとで届け直す
+      append(room, { kind: 'error', from: 'chair', text: '議長へ知らせが届きませんでした: ' + error.message.slice(0, 200) })
+    }
   },
   show() {
     const room = loadRoom(rest[0])
     const since = Number(flag('since') ?? 0)
     print(room, events(room).filter((event) => event.seq >= since))
   },
-  stop() {
+  async stop() {
     const room = loadRoom(rest[0])
     const pid = enginePid(room, true)
     if (!pid && enginePid(room)) throw new Error('進行役かどうか確かめられないので、止めませんでした')
+    if (!pid && (room.stoppedAt || room.finishedAt)) return console.log('動いていません。')
+    updateRoom(room, { stoppedAt: Date.now() })
+    // 論点が出る前や、成果物を書いている間は進行役がいない。それでも中止を記録し、見張りに声をかけさせない。
     if (pid) process.kill(pid, 'SIGTERM')
-    console.log(pid ? '止めました。' : '動いていません。')
+    else { updateRoom(room, { deadline: null }); append(room, { kind: 'settled', reason: '止めました' }) }
+    if (on('tell') && room.chairSession) await orca(['agent', 'send', room.chairSession, `【Hermestic】利用者がパネルで部屋 ${room.id} を中止しました。この議題の作業をやめ、番を終えてください。成果物は要りません。`, '--json']).catch(() => {})
+    console.log('止めました。')
   },
   async finish() {
     const room = loadRoom(rest[0])

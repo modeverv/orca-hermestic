@@ -109,6 +109,12 @@ $('setup').onsubmit = guard(async () => {
     go('room'); await show(id)
   } finally { starting = $('start').disabled = false; $('start').textContent = '合議を始める' }
 })
+// 1行の欄でEnterを押しても、合議を始めない。日本語の変換を決めるEnterには触らない。
+$('setup').onkeydown = (event) => {
+  if (event.key !== 'Enter' || event.isComposing || event.target.tagName !== 'INPUT') return
+  event.preventDefault()
+  if (event.target.id === 'presetName') $('savePreset').click()
+}
 // ---- 画面の切り替え
 let view = ''
 function go(name) {
@@ -231,7 +237,7 @@ function drawHead() {
     chip.append(name, ' ' + seat.role); return chip
   }))
   for (const id of ['wrap', 'more']) $(id).hidden = !(room.running && room.deadline && !room.closing)
-  $('stop').hidden = !room.running
+  $('stop').hidden = !room.running && (room.stopped || Boolean(room.finishedAt))
   $('result').hidden = !room.finishedAt
   drawClock()
 }
@@ -243,8 +249,7 @@ function drawClock() {
   $('bar').value = Math.min(1, 1 - left / (room.minutes * 60_000))
   $('left').textContent = `残り ${Math.floor(left / 60_000)}:${String(Math.floor(left / 1000) % 60).padStart(2, '0')}`
   const talking = room.speaking.map(({ id, at }) => `${nameOf(id)}（${Math.round((Date.now() - at) / 1000)}秒）`).join('、')
-  $('status').textContent = room.launchError ? '議長を始められませんでした'
-    : room.running ? (room.closing ? '最終見解をまとめています' : '考え中') + (talking ? '：' + talking : '')
+  $('status').textContent = room.running ? (room.closing ? '最終見解をまとめています' : '考え中') + (talking ? '：' + talking : '')
     : room.stopped ? '止めました。続けるときは議長に伝えてください' : room.finishedAt ? '終わりました' : room.concluded ? '議長が成果物を書いています' : room.started ? '議長の番です' : '議長が論点を整理しています'
 }
 setInterval(drawClock, 1000)
@@ -300,6 +305,6 @@ const last = await orca.storage.get('last').catch(() => null)
 saved = (await orca.storage.get('presets').catch(() => null)) || []
 if (last) { minutes = last.minutes || 10; chairModel = last.chairModel || ''; try { seats = buildSeats(last.seats) } catch {} }
 const rooms = await drawRooms().catch((error) => { notice(error); return [] })
-const live = rooms.find((room) => room.running) || rooms.find((room) => !room.finishedAt)
+const live = rooms.find((room) => room.running) || rooms.find((room) => !room.finishedAt && !room.stopped)
 if (live) go('room')
 await (live ? show(live.id) : showSetup()).catch(notice)

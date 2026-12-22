@@ -36,7 +36,7 @@ const summary = (room) => {
   return {
     id: room.id, topic: room.topic, cwd: room.cwd, members: room.members, minutes: room.minutes, deadline: running ? room.deadline ?? null : null,
     running, closing: running && all.findLast((event) => event.kind === 'phase' || event.ask)?.kind === 'phase',
-    speaking: [...speaking].map(([id, at]) => ({ id, at })), finishedAt: room.finishedAt || null, launchError: room.launchError || null,
+    speaking: [...speaking].map(([id, at]) => ({ id, at })), finishedAt: room.finishedAt || null,
     started: all.some((event) => event.ask), concluded: Boolean(room.concluded),
     stopped: !running && all.findLast((event) => event.kind !== 'nudge')?.reason === '止めました'
   }
@@ -67,7 +67,7 @@ export default function activate(orcaApi) {
   })
   orcaApi.panels.handle('settings', () => ({ now: loadSettings(), defaults: defaults() }))
   orcaApi.panels.handle('saveSettings', (input) => { try { return { now: saveSettings(input), defaults: defaults() } } catch (error) { throw fail(error.message) } })
-  orcaApi.panels.handle('rooms', () => listRooms().slice(0, 30).map((room) => ({ id: room.id, topic: room.topic.slice(0, 80), finishedAt: room.finishedAt || null, running: Boolean(enginePid(room)) })))
+  orcaApi.panels.handle('rooms', () => listRooms().slice(0, 30).map((room) => ({ id: room.id, topic: room.topic.slice(0, 80), finishedAt: room.finishedAt || null, stopped: Boolean(room.stoppedAt), running: Boolean(enginePid(room)) })))
   orcaApi.panels.handle('room', ({ id, since = 0 }) => {
     const room = loadRoom(id)
     return { room: summary(room), events: events(room).filter((event) => event.seq >= since && event.kind !== 'thinking') }
@@ -77,6 +77,7 @@ export default function activate(orcaApi) {
     const members = buildSeats(seats, [], loadSettings().roles)
     const missing = members.find((seat) => !available().includes(seat.engine))
     if (missing) throw fail(`${missing.name} のCLIがこのMacに見つかりません`)
+    if (!available().includes('claude')) throw fail('議長になる claude コマンドが見つかりません。Claude Code を入れて、ログインしてください')
     if (!(minutes > 0 && minutes <= 180)) throw fail('時間は1〜180分で指定してください')
     let room = createRoom({ topic, cwd: place.path, members, minutes, worktree: place.selector })
     const prompt = `あなたは合議の議長です。最初に ${GUIDE} を読み、そのとおりに進めてください。
@@ -94,13 +95,13 @@ ${room.topic}`
       if (!session) throw new Error('議長のチャットのIDが取れませんでした: ' + JSON.stringify(launched).slice(0, 300))
       room = updateRoom(room, { chairSession: session })
     } catch (error) {
-      room = updateRoom(room, { launchError: error.message })
-      append(room, { kind: 'error', from: 'chair', text: '議長のチャットを始められませんでした: ' + error.message })
+      updateRoom(room, { launchError: error.message }) // 一覧には出さない。議題はパネルの欄に残る
+      throw fail('議長のチャットを始められませんでした: ' + error.message)
     }
     return { id: room.id }
   })
   orcaApi.panels.handle('time', ({ id, value }) => run('time', id, value))
-  orcaApi.panels.handle('stop', ({ id }) => run('stop', id))
+  orcaApi.panels.handle('stop', ({ id }) => run('stop', id, '--tell'))
   orcaApi.panels.handle('result', async ({ id }) => { await openResult(loadRoom(id), true); return null })
   orcaApi.commands.register('hermestic.open', () => openPanel())
 
@@ -155,8 +156,9 @@ ${room.topic}`
           note('進行役が止まっていたので、起こし直しました', { restart: true })
           spawn(command, ['run', room.id], { detached: true, stdio: 'ignore' }).unref()
         } else if (step.do === 'wake') {
-          note('議長に声をかけました：' + step.text)
-          await orca(['agent', 'send', fact.session, `【Hermestic・見張り】部屋 ${room.id} が止まっています。${step.text}。手順は ${GUIDE} にあります。`, '--json'])
+          note(fact.unsent ? '議長への知らせを届け直します' : '議長に声をかけました：' + step.text)
+          await orca(['agent', 'send', fact.session, fact.unsent || `【Hermestic・見張り】部屋 ${room.id} が止まっています。${step.text}。手順は ${GUIDE} にあります。`, '--json'])
+          if (fact.unsent) updateRoom(room, { unsent: null })
         } else {
           note(step.text, { tell: true })
           await orcaApi.host.call('notifications.show', { title: 'Hermestic', body: step.text })

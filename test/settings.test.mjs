@@ -38,3 +38,11 @@ test('空や重複は保存せず、手引きの変更は議長が読むファ�
   saveSettings({ ...now, chair: '手引き改' }); assert.equal(readFileSync(GUIDE, 'utf8'), '手引き改')
   saveSettings(defaults()); assert.deepEqual(loadSettings(), defaults())
 })
+test('議論の途中でプラグインの場所が消えても、設定を読める', async () => {
+  const { cpSync, mkdtempSync, rmSync } = await import('node:fs')
+  const copy = mkdtempSync(join(tmpdir(), 'hermestic-old-'))
+  cpSync(new URL('..', import.meta.url), copy, { recursive: true, filter: (path) => !path.includes('/.git') })
+  const old = await import(join(copy, 'lib/settings.mjs'))
+  rmSync(copy, { recursive: true })
+  assert.match(old.loadSettings().chair, /議長の手引き/)
+})
