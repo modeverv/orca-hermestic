@@ -1,0 +1,74 @@
+* { box-sizing: border-box }
+html, body { height: 100%; margin: 0 }
+body { display: flex; flex-direction: column; font: 13px/1.6 var(--orca-font-sans); color: var(--orca-foreground); background: var(--orca-background) }
+[hidden] { display: none !important }
+nav { display: flex; padding: 0 8px; border-bottom: 1px solid var(--orca-border) }
+nav button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 8px 10px; background: none; color: var(--orca-muted-foreground) }
+nav button[aria-selected=true] { color: var(--orca-foreground); border-color: var(--orca-primary); font-weight: 600 }
+#pick { padding: 8px 10px; border-bottom: 1px solid var(--orca-border) } #pick select { width: 100% }
+#empty { padding: 16px 12px }
+#roomView { flex: 1; min-height: 0; display: flex; flex-direction: column }
+button, input, select, textarea { font: inherit; color: inherit; border: 1px solid var(--orca-input); border-radius: 6px; background: var(--orca-background); padding: 4px 8px }
+textarea { resize: vertical; width: 100% }
+button { cursor: pointer; white-space: nowrap }
+button:hover { background: var(--orca-accent) }
+button:disabled { opacity: .5; cursor: default }
+:focus-visible { outline: 2px solid var(--orca-ring); outline-offset: 1px }
+.primary { background: var(--orca-primary); color: var(--orca-primary-foreground); border-color: transparent; font-weight: 600 }
+.primary:hover { background: var(--orca-primary); opacity: .9 }
+.error, #notice { color: var(--orca-destructive); margin: 0 }
+#notice { padding: 6px 12px; border-bottom: 1px solid var(--orca-border) }
+.hint, footer { color: var(--orca-muted-foreground); font-size: 12px; margin: 0 }
+
+#settings { overflow: auto; padding: 12px 12px 0; display: grid; gap: 12px; align-content: start; flex: 1; min-height: 0 }
+#prompts { display: grid; gap: 12px }
+details { border: 1px solid var(--orca-border); border-radius: 8px; padding: 8px 10px } details[open] { display: grid; gap: 8px }
+summary { cursor: pointer; font-weight: 600 } summary em { font-style: normal; font-weight: 400; font-size: 12px; color: var(--orca-muted-foreground) }
+details textarea { font-size: 12px; line-height: 1.7; margin-top: 8px } details pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.6 var(--orca-font-sans); background: var(--orca-muted); padding: 8px; border-radius: 6px; margin: 0 }
+details .chips { margin-top: 6px }
+#roleList { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px }
+#roleList li { display: grid; grid-template-columns: 7em minmax(0, 1fr) auto; gap: 4px; align-items: start } #roleList textarea { margin: 0 } #roleList input { min-width: 0; font-size: 12px } #roleList button { border: 0 }
+.savebar { position: sticky; bottom: 0; display: flex; gap: 8px; align-items: center; padding: 10px 0; background: var(--orca-background); border-top: 1px solid var(--orca-border) }
+#setup { flex: 1; min-height: 0; overflow: auto; padding: 12px; display: grid; gap: 16px; align-content: start }
+.field { display: grid; gap: 6px; font-weight: 600 }
+.field > * { font-weight: 400 } .field > span { font-weight: 600 }
+.chips { display: flex; flex-wrap: wrap; gap: 6px }
+.chips button { border-radius: 99px; padding: 2px 10px; font-size: 12px }
+.chips button[aria-pressed=true] { background: var(--orca-primary); color: var(--orca-primary-foreground); border-color: transparent }
+.chips input { width: 5.5em; padding: 2px 8px; border-radius: 99px; font-size: 12px }
+#lineup { font-family: var(--orca-font-mono) }
+#seats { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px }
+#seats li { display: grid; grid-template-columns: 5.2em minmax(0, 3fr) minmax(0, 2fr) auto; gap: 4px; align-items: center }
+#seats b { color: var(--who); font-size: 12px; overflow: hidden; text-overflow: ellipsis }
+#seats select, #seats input { min-width: 0; width: 100%; font-size: 12px; padding: 3px 5px }
+#seats button { border: 0; padding: 2px 6px }
+.save { display: flex; gap: 6px } .save input { flex: 1; min-width: 0; font-size: 12px }
+
+#room { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative }
+#head { padding: 10px 12px; border-bottom: 1px solid var(--orca-border); display: grid; gap: 6px }
+#title { margin: 0; font-weight: 600; max-height: 3.2em; overflow: auto; white-space: pre-wrap }
+#status { margin: 0; font-size: 12px; color: var(--orca-muted-foreground) }
+#clock { display: flex; gap: 8px; align-items: center; font-variant-numeric: tabular-nums; font-size: 12px }
+progress { flex: 1; height: 6px; accent-color: var(--orca-primary) }
+.actions { display: flex; flex-wrap: wrap; gap: 6px } .actions button { font-size: 12px }
+#members { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px }
+#members span { color: var(--orca-muted-foreground) } #members b { color: var(--who) }
+#members .live b::after { content: ' ●'; animation: pulse 1.2s infinite }
+@keyframes pulse { 50% { opacity: .2 } }
+@media (prefers-reduced-motion: reduce) { #members .live b::after { animation: none } }
+#log { flex: 1; min-height: 0; overflow: auto; list-style: none; margin: 0; padding: 12px; display: flex; flex-direction: column; gap: 14px }
+#log li { min-width: 0 }
+.who { display: flex; gap: 6px; align-items: baseline; font-size: 12px } .who b { color: var(--who) } .who span { color: var(--orca-muted-foreground) }
+.body { border-left: 2px solid var(--who); padding-left: 10px; overflow-wrap: anywhere }
+.final .body { background: var(--orca-muted); border-radius: 0 6px 6px 0; padding-block: 4px }
+.human .body { background: var(--orca-accent); border-radius: 0 6px 6px 0; padding-block: 4px }
+.line { text-align: center; font-size: 12px; color: var(--orca-muted-foreground) } .line.bad { color: var(--orca-destructive) }
+.body > :first-child { margin-top: 2px } .body > :last-child { margin-bottom: 2px }
+.body p, .body ul, .body ol, .body pre, .body table { margin: 6px 0 } .body ul, .body ol { padding-left: 1.4em }
+.body h4 { margin: 10px 0 4px; font-size: 13px }
+.body code { font-family: var(--orca-font-mono); font-size: 12px; background: var(--orca-muted); border-radius: 3px; padding: 0 3px }
+.body pre { overflow: auto; background: var(--orca-muted); padding: 8px; border-radius: 6px } .body pre code { padding: 0; background: none }
+.table { overflow: auto } .body table { border-collapse: collapse; font-size: 12px } .body th, .body td { border: 1px solid var(--orca-border); padding: 3px 6px; text-align: left; vertical-align: top }
+.at { font-weight: 600; color: var(--who, inherit) }
+#latest { position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%); border-radius: 99px; background: var(--orca-popover); font-size: 12px }
+footer { padding: 6px 12px; border-top: 1px solid var(--orca-border) }

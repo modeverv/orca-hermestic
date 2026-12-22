@@ -1,0 +1,4 @@
+.DS_Store
+.orca/
+node_modules/
+hermestic/

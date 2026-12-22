@@ -1,0 +1,50 @@
+{
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "hermestic",
+  "name": "orca-hermestic",
+  "version": "0.1.0",
+  "description": "Hermesのような合議をOrcaで。議長のチャットと1枚のパネルだけを見ていればよく、議題ごとにHTMLの成果物が残る。",
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.291"
+  },
+  "main": "worker.mjs",
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "notifications:show"
+    },
+    {
+      "kind": "storage:own"
+    }
+  ],
+  "contributes": {
+    "panels": [
+      {
+        "id": "room",
+        "title": "Hermestic",
+        "icon": "bot",
+        "ui": "html",
+        "entry": "panel.html",
+        "whenHidden": "keep"
+      }
+    ],
+    "commands": [
+      {
+        "id": "hermestic.open",
+        "title": "Hermestic: パネルを開く"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "hermestic",
+        "icon": "bot",
+        "text": "Hermestic",
+        "command": "hermestic.open"
+      }
+    ]
+  }
+}

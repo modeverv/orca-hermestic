@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="panel.css"></head>
+<body>
+<nav role="tablist" aria-label="画面">
+  <button role="tab" id="tab-room" aria-controls="roomView">議事</button>
+  <button role="tab" id="tab-setup" aria-controls="setup">新しい議題</button>
+  <button role="tab" id="tab-settings" aria-controls="settings">設定</button>
+</nav>
+<p id="notice" role="alert" hidden></p>
+
+<form id="setup" hidden>
+  <label class="field">議題<textarea id="topic" rows="5" placeholder="何を決めたいか、何を知りたいか"></textarea></label>
+  <div class="field"><span>議論の時間</span><div class="chips" id="minutes"></div></div>
+  <div class="field"><span>参加者</span>
+    <div class="chips" id="presets"></div>
+    <input id="lineup" aria-label="参加者を1行で書く" placeholder="opus x3, agy x2" spellcheck="false" autocomplete="off">
+    <p id="lineupError" class="error" hidden></p>
+    <ul id="seats"></ul>
+    <div class="chips" id="add"></div>
+    <div class="save"><input id="presetName" aria-label="編成の名前" placeholder="この編成に名前を付ける"><button type="button" id="savePreset" class="quiet">保存</button></div>
+  </div>
+  <label class="field">議長のモデル<select id="chairModel"></select></label>
+  <button id="start" class="primary">合議を始める</button>
+  <p class="hint" id="place"></p>
+</form>
+
+<form id="settings" hidden>
+  <p class="hint">保存すると、議論の途中でも次の発言から効きます。</p>
+  <div id="prompts"></div>
+  <details><summary>役割と、その説明</summary>
+    <ul id="roleList"></ul>
+    <div class="chips"><button type="button" id="addRole">＋役割</button><button type="button" id="resetRoles">初期値に戻す</button></div>
+  </details>
+  <div class="savebar"><button id="save" class="primary">保存</button><button type="button" id="discard">変更を捨てる</button><span id="saved" class="hint" aria-live="polite"></span></div>
+</form>
+
+<div id="roomView" hidden>
+<div id="pick"><select id="rooms" aria-label="議題を選ぶ"></select></div>
+<p id="empty" class="hint" hidden>まだ議題がありません。「新しい議題」から始めてください。</p>
+<main id="room" hidden>
+  <section id="head">
+    <p id="title"></p>
+    <div id="clock" hidden><progress id="bar" max="1"></progress><span id="left"></span></div>
+    <p id="status" aria-live="polite"></p>
+    <div class="actions">
+      <button id="wrap" class="quiet">いま結論へ</button><button id="more" class="quiet">＋5分</button><button id="stop" class="quiet">中止</button>
+      <button id="result" class="primary">成果物を開く</button>
+    </div>
+    <div id="members"></div>
+  </section>
+  <ol id="log"></ol>
+  <button id="latest" hidden>↓ 新しい発言</button>
+  <footer>発言は議長のチャットに書いてください</footer>
+</main>
+</div>
+<datalist id="roles"></datalist>
+<script type="module" src="panel.js"></script>
+</body></html>
